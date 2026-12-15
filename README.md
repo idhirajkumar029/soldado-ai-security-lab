@@ -45,3 +45,7 @@ private identity evidence or confidential application logs.
 ## License
 
 Pending selection.
+
+## Demonstration Results
+
+- [Demo 03 — Architecture, Testing Methodology and Results](demos/03-data-sovereignty/README.md)
