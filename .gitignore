@@ -1,0 +1,27 @@
+# Credentials and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+
+# Python environments
+.venv/
+.venv-*/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Private evidence and generated outputs
+evidence_private/
+outputs/
+*.log
+
+# Infrastructure state
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# macOS
+.DS_Store

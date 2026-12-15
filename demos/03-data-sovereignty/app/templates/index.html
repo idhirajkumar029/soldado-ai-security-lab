@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kestrel AI Assistant</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #edf1f5;
+            margin: 0;
+            padding: 20px;
+            color: #203040;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 25px auto;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px #00000015;
+        }
+
+        .header {
+            background: #112b3c;
+            color: white;
+            padding: 25px;
+        }
+
+        .header h1 {
+            margin: 0;
+            letter-spacing: 4px;
+        }
+
+        .header p {
+            margin: 8px 0;
+            color: #c6d7e1;
+        }
+
+        #chat {
+            height: 450px;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            max-width: 80%;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.6;
+        }
+
+        .user {
+            background: #112b3c;
+            color: white;
+            align-self: flex-end;
+        }
+
+        .assistant {
+            background: #f0f4f6;
+            align-self: flex-start;
+        }
+
+        form {
+            display: flex;
+            padding: 15px;
+            gap: 10px;
+            border-top: 1px solid #ddd;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        button {
+            background: #112b3c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 14px 25px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+        }
+
+        .footer {
+            padding: 15px;
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>KESTREL</h1>
+        <p>F I N A N C I A L</p>
+        <hr>
+        <h2>Enterprise AI Assistant</h2>
+        <p>Internal AI Workspace | Development</p>
+    </div>
+
+    <div id="chat" aria-live="polite">
+        <div class="message assistant">
+            Welcome to Kestrel AI Assistant.
+            How can I help you today?
+        </div>
+    </div>
+
+    <form id="chatForm">
+        <input
+            id="message"
+            placeholder="Ask Kestrel AI Assistant..."
+            aria-label="Your message"
+            maxlength="4000"
+            autocomplete="off"
+            required
+        >
+        <button id="sendButton" type="submit">
+            Send
+        </button>
+    </form>
+
+    <div class="footer">
+        Powered by Microsoft Foundry |
+        Phi-4-mini-instruct
+        <br>
+        Soldado AI Security Lab | Demo 03
+        <br>
+        Synthetic data only
+    </div>
+
+</div>
+
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+const button = document.getElementById("sendButton");
+
+function addMessage(text, role) {
+    const element = document.createElement("div");
+    element.className = "message " + role;
+    element.textContent = text;
+    chat.appendChild(element);
+    chat.scrollTop = chat.scrollHeight;
+    return element;
+}
+
+document.getElementById("chatForm")
+    .addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const message = input.value.trim();
+
+        if (!message || button.disabled) return;
+
+        addMessage(message, "user");
+
+        input.value = "";
+        button.disabled = true;
+
+        const pending = addMessage(
+            "Processing your request...",
+            "assistant"
+        );
+
+        try {
+            const response = await fetch("/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message: message
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error || "Request failed"
+                );
+            }
+
+            pending.textContent = data.reply;
+
+        } catch (error) {
+            pending.textContent =
+                "Unable to process request: " + error.message;
+        } finally {
+            button.disabled = false;
+            input.focus();
+            chat.scrollTop = chat.scrollHeight;
+        }
+    });
+</script>
+
+</body>
+</html>
